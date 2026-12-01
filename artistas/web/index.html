@@ -828,9 +828,9 @@ route();renderAll();
 setInterval(()=>{if(document.visibilityState==='visible'&&loaded&&!loading&&!$('drawerroot').innerHTML)load()},60000);
 (async()=>{
   const c=window.claude;
-  if(!SHEET_ID){setStatus('Sin configurar.');showNotice('Esta marca todavía no tiene su hoja de Google Sheets. Escribe su sheetId en config.js (ver README).');$('slots').innerHTML='';return}
+  if(!SHEET_ID){setStatus('Sin configurar.');showNotice('Falta el ID de la hoja de programación. Escríbelo en config.js (ver README).');$('slots').innerHTML='';return}
   mcp=CFG.apiUrl?makeApiClient(CFG):(c&&c.use?await c.use('mcp').catch(()=>null):null);
-  if(!mcp){setStatus('Sin conexión.');showNotice('Falta la conexión con Google Sheets. Configura apiUrl de esta marca en config.js (ver README) o abre la versión de claude.ai.');$('slots').innerHTML='<div class="panel" style="padding:16px"><span class="empty">Sin conexión con Google Sheets.</span></div>';return}
+  if(!mcp){setStatus('Sin conexión.');showNotice('Falta la conexión con Google Sheets. Configura apiUrl en config.js (ver README) o abre la versión de claude.ai.');$('slots').innerHTML='<div class="panel" style="padding:16px"><span class="empty">Sin conexión con Google Sheets.</span></div>';return}
   load();
 })();
 })();

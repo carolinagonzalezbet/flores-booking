@@ -1,5 +1,5 @@
 /**
- * API de programación y booking (Flores y Lechugas · La Comitiva · Nocturno)
+ * API de programación y booking (Flores y Lechugas)
  *
  * Web App de Google Apps Script que lee y escribe las hojas de programación.
  * La app web (carpeta web/) le habla con tres operaciones, con los mismos nombres
