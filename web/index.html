@@ -1,0 +1,839 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Programación Flores</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: cabecera con pestañas (¿Hay fecha? · Calendario · Artistas · Estrategia); cada pestaña es una sola columna de trabajo, el calendario lleva "Por resolver" al lado. */
+/* Identidad Flores y Lechugas: negro tinta y rojo flor del logo sobre papel claro; Cinzel evoca las mayúsculas del logotipo. */
+:root{
+  --bg:#F7F5F1; --surface:#FFFFFF; --ink:#1D1D1B; --muted:#6B655E; --line:#E4DED5; --accent:#BE1622; --accent-ink:#FFFFFF; --accent-soft:#F8E1E3;
+  --ok-bg:#DDEFE2; --ok:#24643A; --ten-bg:#E1EAF6; --ten:#234F86; --disp-bg:#F6E7BD; --disp:#7A5A06; --gold:#B8860B; --gold-bg:#FBF1D3;
+  --priv-bg:#4B2370; --priv:#FFFFFF; --done-bg:#EFEDE9; --done:#8A847C; --closed-bg:#D6D1CA; --closed:#3E3A35;
+  --nr-bg:#F6E0D6; --nr:#8A3A12; --free:#B5ADA3; --shadow:0 10px 40px rgba(29,29,27,.18);
+  --f-display:"Cinzel", Georgia, "Times New Roman", serif; --f-body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141312; --surface:#1E1C1A; --ink:#F2ECE2; --muted:#A8A096; --line:#34302C; --accent:#E83A42; --accent-ink:#FFFFFF; --accent-soft:#3A1518;
+  --ok-bg:#1A3B25; --ok:#8FDDA9; --ten-bg:#18304F; --ten:#9CC4F2; --disp-bg:#3E3110; --disp:#F2CD6B; --gold:#E3B341; --gold-bg:#33290F;
+  --priv-bg:#6B3BA0; --priv:#FFFFFF; --done-bg:#262320; --done:#857E75; --closed-bg:#3A3631; --closed:#D3CCC2;
+  --nr-bg:#45230F; --nr:#F6B48E; --free:#5F5953; --shadow:0 10px 40px rgba(0,0,0,.55); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141312; --surface:#1E1C1A; --ink:#F2ECE2; --muted:#A8A096; --line:#34302C; --accent:#E83A42; --accent-ink:#FFFFFF; --accent-soft:#3A1518;
+  --ok-bg:#1A3B25; --ok:#8FDDA9; --ten-bg:#18304F; --ten:#9CC4F2; --disp-bg:#3E3110; --disp:#F2CD6B; --gold:#E3B341; --gold-bg:#33290F;
+  --priv-bg:#6B3BA0; --priv:#FFFFFF; --done-bg:#262320; --done:#857E75; --closed-bg:#3A3631; --closed:#D3CCC2;
+  --nr-bg:#45230F; --nr:#F6B48E; --free:#5F5953; --shadow:0 10px 40px rgba(0,0,0,.55); color-scheme:dark}
+.logo-d{display:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .logo-l{display:none}:root:not([data-theme="light"]) .logo-d{display:block}}
+:root[data-theme="dark"] .logo-l{display:none}:root[data-theme="dark"] .logo-d{display:block}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+@media (max-width:640px){.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.tabs a{padding:8px 4px;text-align:center;font-size:12px}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45}
+.app{max-width:1320px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;justify-content:space-between;padding-bottom:16px;border-bottom:1.5px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:18px}
+.logo{width:118px;height:auto;flex:none}
+@media (max-width:640px){.logo{width:88px}}
+.brandtext{display:flex;flex-direction:column;gap:4px;padding-left:18px;border-left:2px solid var(--accent)}
+.brand small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px}
+h1{font-weight:700;font-size:clamp(22px,3.4vw,32px);line-height:1.05;letter-spacing:.02em}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;flex-wrap:wrap}
+.tabs a{padding:8px 14px;border-radius:9px;text-decoration:none;color:var(--muted);font-weight:600}
+.tabs a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.status-line{font-size:12px;color:var(--muted)}
+.btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:600;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:inherit}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:none}
+.btn.sm{height:32px;padding:0 10px;font-size:13px}
+.btn:disabled{opacity:.6;cursor:progress}
+.iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.notice{padding:14px 16px;border-radius:12px;border:1px solid var(--accent);background:var(--surface);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.notice p{margin:0;max-width:75ch}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-weight:600;font-size:12px;white-space:nowrap}
+.chip b{font-family:var(--f-display);font-size:15px;font-variant-numeric:tabular-nums}
+.s-Confirmado{background:var(--ok-bg);color:var(--ok)} .s-Tentativo{background:var(--ten-bg);color:var(--ten)}
+.s-Disponible{background:var(--disp-bg);color:var(--disp)} .s-Privado{background:var(--priv-bg);color:var(--priv)}
+.s-Realizado{background:var(--done-bg);color:var(--done)} .s-Cerrado{background:var(--closed-bg);color:var(--closed)}
+.s-Sinregistro{background:var(--nr-bg);color:var(--nr)} .s-Libre{background:var(--gold-bg);color:var(--disp);border:1.5px solid var(--gold)} .s-Pordefinir{background:none;color:var(--disp);border:1.5px dashed var(--gold)}
+.s-flag{background:var(--accent-soft);color:var(--accent)}
+.empty{color:var(--muted);font-size:13px;padding:8px 0}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label,.field .lab{font-size:12px;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 11px;width:100%}
+.field textarea{min-height:70px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 13px;font-weight:600;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.seg.status button{border:1.5px solid transparent;opacity:.55}
+.seg.status button[aria-pressed="true"]{opacity:1;border-color:currentColor}
+.formerr{color:var(--accent);font-size:13px;font-weight:600}
+.hint{font-size:12px;color:var(--muted)}
+
+/* ---------- ¿Hay fecha? ---------- */
+.finder{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.finder{grid-template-columns:minmax(0,1fr)}}
+.ask{padding:18px;display:flex;flex-direction:column;gap:16px;position:sticky;top:calc(12px + env(safe-area-inset-top,0px))}
+@media (max-width:900px){.ask{position:static}}
+.ask h2{font-size:21px;line-height:1.15}
+.starh{display:flex;gap:10px;align-items:flex-start}.starh img{flex:none;margin-top:-1px}
+.ask p{margin:0;color:var(--muted);font-size:13px}
+.artistcard{border-radius:12px;background:var(--bg);padding:12px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.artistcard .nm{font-family:var(--f-display);font-weight:700;font-size:16px}
+.artistcard .stats{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.artistcard .stats b{color:var(--ink)}
+.warn{font-size:12px;font-weight:600;color:var(--accent);display:flex;gap:6px}
+.results{display:flex;flex-direction:column;gap:10px}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rhead h2{font-size:20px}
+.slot{padding:14px;display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:14px;align-items:start}
+@media (max-width:640px){.slot{grid-template-columns:64px minmax(0,1fr)}.slot .acts{grid-column:1 / -1}}
+.slot .date{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05}
+.slot .date .wd{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+.slot .date .dn{font-family:var(--f-display);font-weight:700;font-size:32px;font-variant-numeric:tabular-nums}
+.slot .date .mo{font-size:12px;color:var(--muted);text-transform:capitalize}
+.slot .info{display:flex;flex-direction:column;gap:8px;min-width:0}
+.slot .flags{display:flex;gap:6px;flex-wrap:wrap}
+.slot .week{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.slot .week b{color:var(--ink);font-weight:600}
+.lineup{display:flex;gap:6px;flex-wrap:wrap}
+.lineup .chip{font-weight:500;white-space:normal;max-width:100%}
+.slot .acts{display:flex;flex-direction:column;gap:6px;min-width:150px}
+@media (max-width:640px){.slot .acts{flex-direction:row;flex-wrap:wrap;min-width:0}}
+.book{grid-column:1 / -1;border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.book .full{grid-column:1 / -1}
+@media (max-width:640px){.book{grid-template-columns:minmax(0,1fr)}}
+.book .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+/* ---------- calendario ---------- */
+.monthbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.monthname{font-family:var(--f-display);font-weight:700;font-size:20px;min-width:170px;text-align:center;text-transform:capitalize}
+.summary{display:flex;flex-wrap:wrap;gap:8px}
+.callayout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media (max-width:1000px){.callayout{grid-template-columns:minmax(0,1fr)}}
+.cal{overflow:hidden}
+.dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.dow div{padding:10px 8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.dow .hot{color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.day{min-height:118px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:5px;background:none;text-align:left;min-width:0}
+.day:nth-child(7n){border-right:0}
+.day.out{background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.day.out .num{opacity:.4}
+.day.hotday{background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.day:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.dhead{display:flex;align-items:baseline;gap:6px;min-width:0}
+.num{font-family:var(--f-display);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.day.today .num{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:0 7px}
+.dlabel{font-size:11px;color:var(--accent);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ev{border-radius:8px;padding:5px 7px;font-size:12px;line-height:1.25;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ev .who{font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ev .meta{font-size:11px;opacity:.85}
+.free{border:1.5px solid var(--gold);background:var(--gold-bg);color:var(--disp);border-radius:8px;padding:6px 7px;font-size:12px;font-weight:600}
+.conv{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 12px}
+.conv .t{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-right:4px}
+.conv .chip{font-size:12px}
+.conv .x{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.conv .hatch{width:22px;height:14px;border-radius:4px;border:1px solid var(--line);background:repeating-linear-gradient(135deg,transparent 0 4px,var(--line) 4px 5px);display:inline-block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.side{display:flex;flex-direction:column;gap:16px}
+.side section{padding:14px}
+.side h2{font-size:17px;margin-bottom:4px}
+.side p.sub{margin:0 0 10px;color:var(--muted);font-size:12px}
+.todo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.todo button{width:100%;text-align:left;border:1px solid var(--line);background:none;border-radius:10px;padding:8px 10px;display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:start}
+.todo button:hover{border-color:var(--ink)}
+.todo .when{font-weight:600;font-size:12px;font-variant-numeric:tabular-nums}
+.todo .what{font-size:12px;min-width:0;overflow-wrap:anywhere}
+.todo .chip{font-size:10px;padding:1px 7px;margin-bottom:2px}
+.dow .s{display:none}
+/* calendario de disponibilidad */
+.months{display:flex;flex-direction:column;gap:14px}
+.mcal{overflow:hidden}
+.mcal h3{font-size:18px;padding:12px 14px 10px;text-transform:capitalize;border-bottom:1px solid var(--line)}
+.day.avail{background:color-mix(in srgb,var(--gold) 10%,transparent);cursor:pointer}
+.day.avail:hover{background:color-mix(in srgb,var(--gold) 22%,transparent)}
+.freebadge{border:2px solid var(--gold);background:var(--gold-bg);color:var(--disp);border-radius:8px;padding:6px 7px;font-size:12px;font-weight:700;text-align:center}
+.mini{font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em;line-height:1.2}
+.day.dim{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--line) 55%,transparent) 6px 7px)}
+.day.dim .num{color:var(--muted)}
+.day.static{cursor:default}
+.day.static:hover{background:none}
+.day.past{filter:grayscale(1);opacity:.45}
+.viewtoggle{display:flex;gap:4px}
+.drinfo{display:flex;flex-direction:column;gap:8px;font-size:13px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.drinfo .week{display:flex;flex-direction:column;gap:4px;color:var(--muted)}
+.drinfo .week b{color:var(--ink)}
+@media (max-width:720px){
+  .monthname{min-width:0;flex:1}
+  .dow div{padding:8px 2px;font-size:10px;letter-spacing:0;text-align:center}
+  .dow .l{display:none} .dow .s{display:inline}
+  .day{min-height:66px;padding:3px;gap:3px}
+  .num{font-size:12px}
+  .dlabel,.ev .meta,.mini{display:none}
+  .ev{padding:2px 4px;font-size:10px;border-radius:5px}
+  .ev .who{-webkit-line-clamp:2;font-weight:600}
+  .free,.freebadge{font-size:10px;padding:3px 2px;border-radius:5px;text-align:center}
+  .free{white-space:nowrap;overflow:hidden}
+}
+
+/* ---------- artistas ---------- */
+.roster{display:flex;flex-direction:column;gap:12px}
+.rbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rbar input{flex:1;min-width:200px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 12px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:13px}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:600}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.aname{font-weight:600}
+.arole{font-size:12px;color:var(--muted)}
+.newart{padding:16px;display:grid;grid-template-columns:2fr 1.2fr 1fr 2fr auto;gap:10px;align-items:end}
+@media (max-width:900px){.newart{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- estrategia ---------- */
+.strat{display:flex;flex-direction:column;gap:14px}
+.rule{padding:16px 18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.rule{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rule .k{font-family:var(--f-display);font-weight:700;font-size:26px;font-variant-numeric:tabular-nums}
+.rule .t{font-size:12px;color:var(--muted)}
+.wk{padding:16px 18px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px}
+@media (max-width:800px){.wk{grid-template-columns:minmax(0,1fr)}}
+.wk.past{opacity:.55}
+.wk.now{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.wk .wl{display:flex;flex-direction:column;gap:8px}
+.wk .wl h3{font-size:18px;text-transform:capitalize}
+.wk .wl .meta{font-size:12px;color:var(--muted)}
+.wk .wr{display:flex;flex-direction:column;gap:10px;min-width:0}
+.wk .obj{font-weight:600;font-size:14px}
+.wk dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;font-size:13px}
+@media (max-width:640px){.wk dl{grid-template-columns:minmax(0,1fr)}}
+.wk dt{color:var(--muted);font-weight:600;font-size:12px}
+.wk dd{margin:0;overflow-wrap:anywhere}
+.camps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:12px}
+.camps li{display:flex;gap:8px;flex-wrap:wrap}
+.camps .cd{font-weight:600;min-width:64px;font-variant-numeric:tabular-nums}
+
+/* ---------- drawer & toast ---------- */
+.scrim{position:fixed;inset:0;background:rgba(10,20,15,.35);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--surface);z-index:21;box-shadow:var(--shadow);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+@media (max-width:720px){.drawer{top:auto;left:0;width:100%;max-height:92%;border-radius:18px 18px 0 0;padding-left:env(safe-area-inset-left,0px)}}
+.dr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 18px 12px;border-bottom:1px solid var(--line)}
+.dr-head h2{font-size:22px;text-transform:capitalize}
+.dr-head .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.dr-body{padding:16px 18px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.dr-foot{padding:12px 18px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.pick{display:flex;flex-direction:column;gap:8px}
+.pick button{text-align:left;border:none;width:100%;padding:0;background:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:10px;font-weight:600;z-index:30;box-shadow:var(--shadow)}
+@media (prefers-reduced-motion:no-preference){.drawer{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.6}}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <img class="logo logo-l" id="logo-l" alt="" src="assets/flores/logo-light.png">
+      <img class="logo logo-d" id="logo-d" alt="" src="assets/flores/logo-dark.png">
+      <div class="brandtext"><small id="brand-sub">Cali · programación y booking</small><h1>Agenda musical</h1></div>
+    </div>
+    <nav class="tabs" aria-label="Secciones">
+      <a href="#fecha" data-tab="fecha">¿Hay fecha?</a>
+      <a href="#calendario" data-tab="calendario">Calendario</a>
+      <a href="#artistas" data-tab="artistas">Artistas</a>
+      <a href="#estrategia" data-tab="estrategia">Estrategia</a>
+    </nav>
+  </header>
+  <div class="tools">
+    <span class="status-line" id="statusline">Conectando con Google Sheets…</span>
+    <button class="btn sm ghost" id="refresh">Actualizar</button>
+    <a class="btn sm ghost" id="sheetlink" target="_blank" rel="noopener" href="#">Abrir Sheets ↗</a>
+  </div>
+  <div id="notice" hidden></div>
+  <div class="panel conv" aria-label="Convención de colores"><span class="t">Colores</span>
+    <span class="chip s-Libre">Libre · se puede tomar</span>
+    <span class="chip s-Pordefinir">Por definir · idea sin artista</span>
+    <span class="chip s-Confirmado">Confirmado</span>
+    <span class="chip s-Tentativo">Tentativo · apartado</span>
+    <span class="chip s-Privado">🔒 Privado · sin pieza</span>
+    <span class="chip s-Realizado">Realizado</span>
+    <span class="chip s-Cerrado">Cerrado</span>
+    <span class="x">🎤 Banda + DJ</span>
+    <span class="x"><i class="hatch"></i>No es el tipo de noche buscado</span>
+    <span class="x">Días pasados en gris</span>
+  </div>
+
+  <!-- ¿Hay fecha? -->
+  <section id="v-fecha" class="finder">
+    <form class="panel ask" id="askform" novalidate>
+      <h2 class="starh"><img id="brand-star" src="assets/flores/star.png" alt="" width="26" height="26">¿Puedo meter a un artista?</h2>
+      <p>Escribe el artista y el tipo de noche. Abajo verás las fechas libres con la meta y el plan de esa semana.</p>
+      <div class="field"><label for="q-artist">Artista</label><input id="q-artist" list="artistlist" placeholder="Ej. Nidia Góngora" autocomplete="off"><datalist id="artistlist"></datalist></div>
+      <div class="field"><span class="lab">Tipo de noche</span>
+        <div class="seg" id="q-type">
+          <button type="button" data-v="jueves" aria-pressed="true">Jueves en vivo</button>
+          <button type="button" data-v="dj" aria-pressed="false">Vie/sáb DJ</button>
+          <button type="button" data-v="mixto" aria-pressed="false">Banda + DJ</button>
+          <button type="button" data-v="todas" aria-pressed="false">Cualquiera</button>
+        </div></div>
+      <div class="field"><span class="lab">¿Qué tan pronto?</span>
+        <div class="seg" id="q-range">
+          <button type="button" data-v="4" aria-pressed="false">4 semanas</button>
+          <button type="button" data-v="8" aria-pressed="true">8 semanas</button>
+          <button type="button" data-v="16" aria-pressed="false">16 semanas</button>
+          <button type="button" data-v="26" aria-pressed="false">6 meses</button>
+          <button type="button" data-v="y2027" aria-pressed="false">Todo 2027</button>
+        </div></div>
+      <div id="artistinfo"></div>
+    </form>
+    <div class="results">
+      <div class="rhead"><div><h2 id="r-title">Fechas libres</h2><span class="hint" id="r-hint"></span></div>
+        <div class="seg viewtoggle" id="q-mode"><button type="button" data-v="cal" aria-pressed="true">Calendario</button><button type="button" data-v="lista" aria-pressed="false">Lista</button></div></div>
+      <div id="slots" class="results"><div class="panel" style="padding:16px"><span class="empty">Cargando la programación…</span></div></div>
+    </div>
+  </section>
+
+  <!-- Calendario -->
+  <section id="v-calendario" hidden>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="monthbar">
+        <button class="iconbtn" id="prev" aria-label="Mes anterior">‹</button>
+        <div class="monthname" id="monthname">—</div>
+        <button class="iconbtn" id="next" aria-label="Mes siguiente">›</button>
+        <button class="btn" id="todaybtn">Hoy</button>
+      </div>
+      <div class="summary" id="summary"></div>
+      <div class="callayout">
+        <div class="panel cal">
+          <div class="dow" id="dowcal"></div>
+          <div class="grid" id="grid"></div>
+          <div class="legend"><span>Toca un día para editarlo</span></div>
+        </div>
+        <aside class="side">
+          <section class="panel"><h2>Por resolver</h2><p class="sub">Próximas 6 semanas.</p><ul class="todo" id="todo"></ul></section>
+          <section class="panel"><h2>Privados</h2><p class="sub">No se hace pieza ni campaña.</p><ul class="todo" id="privs"></ul></section>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Artistas -->
+  <section id="v-artistas" class="roster" hidden>
+    <form class="panel newart" id="newart" novalidate>
+      <div class="field"><label for="na-name">Nuevo artista</label><input id="na-name" placeholder="Nombre del artista o agrupación"></div>
+      <div class="field"><label for="na-role">Rol</label><select id="na-role"><option>En vivo</option><option>DJ residente</option><option>DJ invitado</option><option>Formato de la casa</option></select></div>
+      <div class="field"><label for="na-rep">¿Repetir?</label><select id="na-rep"><option value="">Sin evaluar</option><option>Sí</option><option>No</option><option>Tal vez</option></select></div>
+      <div class="field"><label for="na-notes">Notas / ideas de fecha</label><input id="na-notes" placeholder="Contacto, género, fecha ideal…"></div>
+      <button class="btn primary" id="na-save" type="submit">Agregar</button>
+      <div class="formerr" id="na-err" style="grid-column:1 / -1"></div>
+    </form>
+    <div class="rbar">
+      <input id="r-search" type="search" placeholder="Buscar artista…" aria-label="Buscar artista">
+      <div class="seg" id="r-filter">
+        <button type="button" data-v="todos" aria-pressed="true">Todos</button>
+        <button type="button" data-v="vivo" aria-pressed="false">En vivo</button>
+        <button type="button" data-v="dj" aria-pressed="false">DJ</button>
+        <button type="button" data-v="repetir" aria-pressed="false">Para repetir</button>
+        <button type="button" data-v="sinfecha" aria-pressed="false">Sin próxima fecha</button>
+      </div>
+    </div>
+    <div class="panel tablewrap"><table><thead><tr><th>Artista</th><th>Veces 2026</th><th>Última vez</th><th>Próxima fecha</th><th>¿Repetir?</th><th>Notas</th><th></th></tr></thead><tbody id="rtable"><tr><td colspan="7" class="empty">Cargando…</td></tr></tbody></table></div>
+  </section>
+
+  <!-- Estrategia -->
+  <section id="v-estrategia" class="strat" hidden>
+    <div class="panel rule">
+      <div><div class="k">100</div><div class="t">personas por noche es el aforo y la meta</div></div>
+      <div><div class="k">60</div><div class="t">llegan con reserva o preventa (WhatsApp Club Flores)</div></div>
+      <div><div class="k">30</div><div class="t">por listas de 20 del artista o DJ y aliados</div></div>
+      <div><div class="k">10</div><div class="t">por puerta. Cada artista firma condiciones a D-14</div></div>
+    </div>
+    <div id="weeks" class="strat"><div class="panel" style="padding:16px"><span class="empty">Cargando estrategia…</span></div></div>
+  </section>
+</div>
+
+<div id="drawerroot"></div>
+<div id="toastroot"></div>
+<script src="config.js"></script>
+
+<script>
+(function(){
+const CFG=window.FL_BRAND||{};
+const SHEET_ID=CFG.sheetId||'';
+const SERVER='Google Sheets';
+/* ---------- marca ---------- */
+(function applyBrand(){
+  const $$=id=>document.getElementById(id);
+  document.title=(CFG.nombre?CFG.nombre+' · ':'')+'Programación';
+  const L=CFG.logos||{};
+  if(L.light){$$('logo-l').src=L.light}if(L.dark){$$('logo-d').src=L.dark}if(L.icon){$$('brand-star').src=L.icon}
+  ['logo-l','logo-d'].forEach(id=>{const im=$$(id);im.alt=CFG.nombre||'';if(CFG.logoWidth)im.style.width=CFG.logoWidth+'px'});
+  if(CFG.subtitulo)$$('brand-sub').textContent=CFG.subtitulo;
+  const sl=$$('sheetlink');if(CFG.sheetUrl){sl.href=CFG.sheetUrl}else if(SHEET_ID){sl.href='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/edit'}else{sl.hidden=true}
+  const C=CFG.colors||{},toCss=o=>Object.keys(o||{}).map(k=>'--'+k+':'+o[k]).join(';');
+  if(C.light||C.dark){const st=document.createElement('style');
+    st.textContent=':root{'+toCss(C.light)+'}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){'+toCss(C.dark)+'}}:root[data-theme="dark"]{'+toCss(C.dark)+'}';
+    document.head.appendChild(st)}
+})();
+/* ---------- conexión ---------- */
+/* Con apiUrl (Google Apps Script) la app funciona fuera de claude.ai. Sin apiUrl usa el conector de Google Sheets de claude.ai. */
+function makeApiClient(cfg){
+  return {callTool:async(server,tool,input)=>{
+    let r;
+    try{r=await fetch(cfg.apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:cfg.apiToken||'',tool,input})})}
+    catch(e){throw {code:'server_unavailable',message:'No se pudo conectar con la API ('+(e&&e.message||e)+')',retryable:true}}
+    let j;try{j=await r.json()}catch(e){throw {code:'tool_error',message:'La API no respondió JSON (HTTP '+r.status+')'}}
+    if(!j||!j.ok)throw {code:'tool_error',message:(j&&j.error)||'Error desconocido'};
+    return {payload:j.result};
+  }};
+}
+const ESTADOS=['Confirmado','Tentativo','Disponible','Privado','Cerrado','Realizado','Sin registro'];
+const TIPOS=['Flores en Vivo','JAM atípico','Concierto íntimo','DJ','DJ + En vivo','Reserva privada','Evento especial','Por definir','—'];
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MES3=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
+const FESTIVOS=['2026-11-02','2026-11-16','2026-12-08','2026-12-25','2027-01-01','2027-01-11','2027-03-22','2027-03-25','2027-03-26','2027-05-01','2027-05-10','2027-05-31','2027-06-07','2027-07-05','2027-07-20','2027-08-07','2027-08-16','2027-10-18','2027-11-01','2027-11-15','2027-12-08','2027-12-25'];
+function rangeEnd(){return q.range==='y2027'?new Date(2027,11,31):addDays(today,(+q.range||8)*7)}
+function rangeLabel(){return q.range==='y2027'?'hasta el 31 dic 2027':'próximas '+q.range+' semanas'}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=new Date();today.setHours(0,0,0,0);
+const todayKey=keyOf(today);
+const cls=e=>'s-'+String(e||'').replace(/\s+/g,'');
+const short=k=>{const d=fromKey(k);return DIAS[d.getDay()]+' '+d.getDate()+' '+MES3[d.getMonth()]};
+const daysBetween=(a,b)=>Math.round((fromKey(b)-fromKey(a))/86400000);
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+
+let mcp=null,loaded=false,loading=false;
+let events=[],byDate=new Map(),artists=[],artistLastRow=1,weeks=[],camps=[];
+let view=new Date(today.getFullYear(),today.getMonth(),1);
+const q={artist:'',type:'jueves',range:8,mode:'cal'};
+const rf={text:'',filter:'todos'};
+try{const v=localStorage.getItem('fl-q');if(v)Object.assign(q,JSON.parse(v))}catch(e){}
+
+function serialToKey(n){const d=new Date(Date.UTC(1899,11,30)+Math.round(n)*86400000);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
+function isPriv(e){return e.estado==='Privado'||e.tipo==='Reserva privada'}
+function isLive(e){const w=fromKey(e.key).getDay();return e.tipo==='DJ + En vivo'||(w!==4&&/en vivo/i.test(e.artista)&&!isPriv(e))}
+function isHot(d){const w=d.getDay();return w>=4&&w<=6}
+function thursdayOf(k){const d=fromKey(k);const off=(d.getDay()+6)%7;return keyOf(addDays(d,3-off))}
+
+function setStatus(t){$('statusline').textContent=t}
+function showNotice(html,action){const n=$('notice');if(!html){n.hidden=true;n.innerHTML='';return}n.hidden=false;n.className='notice';n.innerHTML='<p>'+html+'</p>'+(action?'<button class="btn" id="noticeact">'+esc(action.label)+'</button>':'');if(action)$('noticeact').onclick=action.run}
+function toast(t){const r=$('toastroot');r.innerHTML='<div class="toast" role="status">'+esc(t)+'</div>';clearTimeout(toast.t);toast.t=setTimeout(()=>{r.innerHTML=''},2800)}
+function errCopy(err){
+  const c=err&&err.code;
+  if(c==='needs_reauth')return 'La conexión con Google Sheets venció. Reconéctala en claude.ai → Configuración → Conectores y vuelve a abrir esta página.';
+  if(c==='server_not_connected'||c==='server_not_found')return 'Esta página necesita el conector de Google Sheets. Agrégalo en claude.ai → Configuración → Conectores.';
+  if(c==='selection_required')return 'Tienes más de una cuenta de Google Sheets conectada. Elige cuál usar en el aviso de claude.ai.';
+  if(c==='not_in_manifest'||c==='consent_required')return 'No se dio permiso a esta página para usar Google Sheets. Recarga la página y acepta el permiso.';
+  if(c==='blocked_by_policy'||c==='approval_required')return 'Tu organización no permite que esta página use Google Sheets.';
+  if(c==='not_granted'||c==='capability_disabled'||c==='capability_removed')return 'Esta vista no puede conectarse a Google Sheets. Ábrela desde claude.ai.';
+  if(c==='tool_error')return 'Google Sheets respondió con un error: '+esc(err.message||'');
+  return 'No se pudo hablar con Google Sheets ('+esc(c||'error')+'). '+esc(err&&err.message||'');
+}
+const AMBIG=c=>c==='server_unavailable'||c==='upstream_error'||c==='cancelled';
+
+/* ---------- datos ---------- */
+/* La respuesta del conector puede venir como {sheets}, {content:{sheets}}, texto JSON o bloques de contenido. */
+function findSheets(res){
+  const seen=new Set();
+  function dig(x,depth){
+    if(x==null||depth>5)return null;
+    if(typeof x==='string'){const t=x.trim();if(t[0]==='{'||t[0]==='['){try{return dig(JSON.parse(t),depth+1)}catch(e){}}return null}
+    if(typeof x!=='object'||seen.has(x))return null;seen.add(x);
+    if(Array.isArray(x.sheets))return x.sheets;
+    for(const k of ['payload','structuredContent','content','result','data','spreadsheet','json','text']){if(k in x){const r=dig(x[k],depth+1);if(r)return r}}
+    if(Array.isArray(x)){for(const it of x){const r=dig(it,depth+1);if(r)return r}}
+    return null;
+  }
+  return dig(res,0)||[];
+}
+
+async function load(){
+  if(!mcp||loading)return;
+  loading=true;setStatus('Leyendo el Sheets…');
+  try{
+    const res=await mcp.callTool(SERVER,'get_spreadsheet',{spreadsheetId:SHEET_ID,includeGridData:true,
+      ranges:['Programación!A1:N1200','Artistas!A1:H120','Estrategia semanal!A1:L120','Campañas WhatsApp!A1:G80'],
+      fields:['sheets.properties.title','sheets.data.rowData.values.formattedValue','sheets.data.rowData.values.effectiveValue']},{cache:false});
+    const sheets=findSheets(res);
+    const rowsOf=t=>{const s=sheets.find(x=>x.properties&&x.properties.title===t);return (s&&s.data&&s.data[0]&&s.data[0].rowData)||[]};
+    const prog=rowsOf('Programación');
+    if(!prog.length)throw {code:'tool_error',message:'La respuesta no trae la hoja Programación.'};
+    parseProg(prog);parseArtists(rowsOf('Artistas'));parseWeeks(rowsOf('Estrategia semanal'));parseCamps(rowsOf('Campañas WhatsApp'));
+    loaded=true;showNotice(null);
+    const t=new Date();setStatus('Sincronizado con el Sheets a las '+pad(t.getHours())+':'+pad(t.getMinutes()));
+  }catch(err){
+    showNotice(errCopy(err),{label:'Reintentar',run:()=>load()});
+    setStatus(loaded?'Mostrando la última versión leída.':'Sin datos todavía.');
+    if(err&&err.retryable&&!loaded)setTimeout(()=>{load()},(err.retryAfterMs||1500)+Math.random()*800);
+  }finally{loading=false;renderAll()}
+}
+const fv=(v,j)=>(v[j]&&v[j].formattedValue)||'';
+const nv=(v,j)=>v[j]&&v[j].effectiveValue&&v[j].effectiveValue.numberValue;
+function parseProg(rows){
+  events=[];byDate=new Map();
+  rows.forEach((r,i)=>{if(!i)return;const v=(r&&r.values)||[];const n=nv(v,0);if(typeof n!=='number')return;
+    const e={row:i+1,key:serialToKey(n),tipo:fv(v,1),artista:fv(v,2).replace(/\s*\n\s*/g,' / ').trim(),estado:fv(v,3),curador:fv(v,4),especial:fv(v,5),pieza:fv(v,10),repetir:fv(v,11),notas:fv(v,12)};
+    events.push(e);if(!byDate.has(e.key))byDate.set(e.key,[]);byDate.get(e.key).push(e)});
+}
+function parseArtists(rows){
+  artists=[];artistLastRow=1;
+  rows.forEach((r,i)=>{if(!i)return;const v=(r&&r.values)||[];const name=fv(v,0).trim();if(!name)return;artistLastRow=Math.max(artistLastRow,i+1);
+    artists.push({row:i+1,name,rol:fv(v,1),clave:fv(v,2),repetir:fv(v,6),notas:fv(v,7)})});
+  artists.forEach(a=>Object.assign(a,statsFor(a)));
+}
+function parseWeeks(rows){
+  weeks=[];
+  rows.forEach((r,i)=>{if(!i)return;const v=(r&&r.values)||[];const n=nv(v,0);if(typeof n!=='number')return;
+    weeks.push({key:serialToKey(n),especial:fv(v,4),meta:fv(v,5),objetivo:fv(v,6),concepto:fv(v,7),piezas:fv(v,8),aliados:fv(v,9),responsable:fv(v,10),estado:fv(v,11)})});
+}
+function campKey(txt){const m=String(txt).toLowerCase().match(/(\d{1,2})\s+(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)/);if(!m)return null;const mo=MES3.indexOf(m[2]);const y=mo>=9?2026:2027;return y+'-'+pad(mo+1)+'-'+pad(+m[1])}
+function parseCamps(rows){
+  camps=[];
+  rows.forEach((r,i)=>{const v=(r&&r.values)||[];const k=campKey(fv(v,0));if(!k||!fv(v,1))return;camps.push({key:k,fecha:fv(v,0),campana:fv(v,1),segmento:fv(v,2),mensaje:fv(v,3),estado:fv(v,6)})});
+}
+function matcherFor(a){
+  const name=typeof a==='string'?a:a.name, clave=typeof a==='string'?'':a.clave;
+  let re=null;
+  if(clave){try{re=new RegExp(clave,'i')}catch(e){}}
+  if(!re)re=new RegExp(reEsc(name.toLowerCase()),'i');
+  return e=>re.test(e.artista);
+}
+function statsFor(a){
+  const m=matcherFor(a);
+  const mine=events.filter(e=>e.artista&&m(e));
+  const played=mine.filter(e=>/Realizado|Confirmado/.test(e.estado)&&e.key<todayKey).map(e=>e.key).sort();
+  const nexts=mine.filter(e=>/Confirmado|Tentativo/.test(e.estado)&&e.key>=todayKey).sort((x,y)=>x.key<y.key?-1:1);
+  return {veces:mine.filter(e=>/Realizado|Confirmado/.test(e.estado)&&e.key.startsWith('2026')).length,last:played[played.length-1]||'',next:nexts[0]||null,nextAll:nexts};
+}
+function findArtist(name){const n=name.trim().toLowerCase();if(!n)return null;return artists.find(a=>a.name.toLowerCase()===n)||null}
+
+/* ---------- ruteo ---------- */
+const TABS=['fecha','calendario','artistas','estrategia'];
+function route(){const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'fecha';
+  TABS.forEach(x=>{$('v-'+x).hidden=x!==t});
+  document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.tab===t?'page':'false'));
+  if(t==='estrategia'){const now=document.querySelector('.wk.now');if(now)setTimeout(()=>now.scrollIntoView({block:'start',behavior:'smooth'}),60)}
+}
+window.addEventListener('hashchange',route);
+
+function renderAll(){renderFinder();renderCal();renderRoster();renderWeeks()}
+
+/* ---------- ¿Hay fecha? ---------- */
+function weekFlags(k){
+  const d=fromKey(k),w=d.getDay(),day=d.getDate(),out=[];
+  if((day>=13&&day<=16)||day>=28||day===1)out.push('Quincena');
+  const mon=keyOf(addDays(d,w===0?1:(8-w)%7||7));
+  if((w===5||w===6||w===0)&&FESTIVOS.includes(mon))out.push('Puente festivo');
+  if(FESTIVOS.includes(k))out.push('Festivo');
+  return out;
+}
+function slotMatches(d){
+  const w=d.getDay();
+  if(q.type==='jueves')return w===4;
+  if(q.type==='dj'||q.type==='mixto')return w===5||w===6;
+  return w>=4&&w<=6;
+}
+function isOpenTentative(e){return e.estado==='Tentativo'&&(!e.artista||/por definir|falta artista|concepto|definir/i.test(e.artista+' '+e.notas))}
+function slotFree(k){const evs=byDate.get(k)||[];if(!evs.length)return {free:true,ev:null};if(evs.length===1&&evs[0].estado==='Disponible')return {free:true,ev:evs[0]};if(evs.length===1&&isOpenTentative(evs[0]))return {free:true,ev:evs[0],partial:true};return {free:false}}
+function tipoFor(d){if(q.type==='mixto')return 'DJ + En vivo';const w=d.getDay();return w===4?'Flores en Vivo':'DJ'}
+
+function renderArtistInfo(){
+  const box=$('artistinfo');const name=q.artist.trim();
+  if(!name){box.innerHTML='';return}
+  const a=findArtist(name);const s=a||Object.assign({name,rol:'Nuevo',repetir:''},statsFor(name));
+  const warns=[];
+  if(s.last){const dd=daysBetween(s.last,todayKey);if(dd<=21)warns.push('Tocó hace '+dd+' días. Mejor dejar 3 semanas entre fechas.')}
+  if(s.next)warns.push('Ya tiene fecha: '+short(s.next.key)+' ('+s.next.estado.toLowerCase()+').');
+  if(s.repetir==='No')warns.push('Está marcado para no repetir.');
+  box.innerHTML='<div class="artistcard"><span class="nm">'+esc(a?a.name:name)+'</span><span class="arole">'+esc(a?(a.rol||'Sin rol'):'No está en la lista de artistas. Se puede programar igual.')+'</span>'+
+   '<div class="stats"><span>Veces 2026 <b>'+(s.veces||0)+'</b></span><span>Última <b>'+(s.last?short(s.last):'—')+'</b></span><span>¿Repetir? <b>'+esc(s.repetir||'—')+'</b></span></div>'+
+   warns.map(w=>'<span class="warn">⚠ '+esc(w)+'</span>').join('')+(a&&a.notas?'<span class="hint">'+esc(a.notas)+'</span>':'')+'</div>';
+}
+function lineupChips(thu){
+  const out=[];[0,1,2].forEach(o=>{const k=keyOf(addDays(fromKey(thu),o));const evs=byDate.get(k)||[];const lab=['Jue','Vie','Sáb'][o];
+    if(!evs.length)out.push('<span class="chip s-Libre">'+lab+': libre</span>');
+    evs.forEach(e=>out.push('<span class="chip '+cls(isPriv(e)?'Privado':e.estado)+'">'+lab+': '+esc(isPriv(e)?'Privado':(e.artista||e.estado))+'</span>'))});
+  return out.join('');
+}
+const DOW_HTML='<div><span class="l">Lun</span><span class="s">L</span></div><div><span class="l">Mar</span><span class="s">M</span></div><div><span class="l">Mié</span><span class="s">M</span></div><div class="hot"><span class="l">Jue · vivo</span><span class="s">J</span></div><div class="hot"><span class="l">Vie</span><span class="s">V</span></div><div class="hot"><span class="l">Sáb</span><span class="s">S</span></div><div><span class="l">Dom</span><span class="s">D</span></div>';
+function finderSlots(){const end=rangeEnd(),out=[];for(let d=new Date(today);d<=end;d=addDays(d,1)){if(!slotMatches(d))continue;const k=keyOf(d),f=slotFree(k);if(f.free)out.push({k,ev:f.ev})}return out}
+function renderFinder(){
+  document.querySelectorAll('#q-type button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===q.type));
+  document.querySelectorAll('#q-range button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v)===String(q.range)));
+  document.querySelectorAll('#q-mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(q.mode||'cal')));
+  if(document.activeElement!==$('q-artist'))$('q-artist').value=q.artist;
+  $('artistlist').innerHTML=artists.map(a=>'<option value="'+esc(a.name)+'">').join('');
+  renderArtistInfo();
+  try{localStorage.setItem('fl-q',JSON.stringify({artist:q.artist,type:q.type,range:q.range,mode:q.mode}))}catch(e){}
+  if(!loaded)return;
+  const slots=finderSlots(),end=rangeEnd();
+  const typeName={jueves:'jueves en vivo',dj:'viernes y sábados',mixto:'viernes y sábados (banda + DJ)',todas:'jueves a sábado'}[q.type];
+  $('r-title').textContent=slots.length?slots.length+' fechas libres':'Sin fechas libres';
+  $('r-hint').textContent=typeName+' · '+rangeLabel()+' · toca un día libre para apartarlo';
+  if((q.mode||'cal')==='cal'){
+    let html='';const endKey=keyOf(end);
+    for(let mo=new Date(today.getFullYear(),today.getMonth(),1);mo<=end;mo=new Date(mo.getFullYear(),mo.getMonth()+1,1)){
+      const y=mo.getFullYear(),m=mo.getMonth(),off=(mo.getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),cells=Math.ceil((off+dim)/7)*7;
+      let g='';
+      for(let i=0;i<cells;i++){
+        const d=new Date(y,m,1-off+i),k=keyOf(d),inM=d.getMonth()===m;
+        if(!inM){g+='<div class="day out static"></div>';continue}
+        const inR=k>=todayKey&&k<=endKey,match=slotMatches(d),f=slotFree(k),evs=byDate.get(k)||[];
+        const flags=weekFlags(k).concat(((evs[0]&&evs[0].especial)?[evs[0].especial]:[]));
+        const head='<span class="dhead"><span class="num">'+d.getDate()+'</span></span>';
+        if(inR&&match&&f.free){
+          g+='<button class="day avail'+(k===todayKey?' today':'')+'" data-bookday="'+k+'" aria-label="'+esc(d.getDate()+' de '+MESES[m]+': libre, apartar')+'">'+head+(f.partial?'<span class="freebadge" style="border-style:dashed;background:none">Por definir</span><span class="mini" style="color:var(--disp)">'+esc(f.ev.artista||'')+'</span>':'<span class="freebadge">Libre</span>')+(flags.length?'<span class="mini">'+esc(flags.join(' · '))+'</span>':'')+'</button>';
+        }else{
+          const past=k<todayKey;
+          g+='<div class="day static'+(past?' past':'')+(!match&&!past?' dim':'')+(k===todayKey?' today':'')+'">'+head+evs.map(evHTML).join('')+'</div>';
+        }
+      }
+      html+='<div class="panel mcal"><h3>'+MESES[m]+' '+y+'</h3><div class="dow">'+DOW_HTML+'</div><div class="grid">'+g+'</div></div>';
+    }
+    $('slots').innerHTML='<div class="months">'+html+'</div>';
+    return;
+  }
+  if(!slots.length){$('slots').innerHTML='<div class="panel" style="padding:16px"><p class="empty">No hay '+esc(typeName)+' libres en ese rango. Amplía a más semanas o cambia el tipo de noche.</p></div>';return}
+  $('slots').innerHTML=slots.map(slotHTML).join('');
+}
+function slotInfo(k,ev){
+  const thu=thursdayOf(k),wk=weeks.find(w=>w.key===thu);
+  const flags=weekFlags(k).map(f=>'<span class="chip s-flag">'+f+'</span>');
+  const esp=(ev&&ev.especial)||(wk&&wk.especial)||'';
+  if(esp)flags.unshift('<span class="chip s-flag">'+esc(esp)+'</span>');
+  if(ev&&ev.estado==='Disponible')flags.push('<span class="chip s-Disponible">Marcada disponible</span>');
+  if(ev&&ev.estado==='Tentativo')flags.push('<span class="chip s-Pordefinir">Idea sin artista: '+esc(ev.artista||'por definir')+'</span>');
+  const wc=camps.filter(c=>thursdayOf(c.key)===thu);
+  return (flags.length?'<div class="flags" style="display:flex;gap:6px;flex-wrap:wrap">'+flags.join('')+'</div>':'')+
+    '<div class="lineup">'+lineupChips(thu)+'</div>'+
+    '<div class="week">'+(wk?(wk.meta?'<span><b>Meta de la semana:</b> '+esc(wk.meta)+' pax (jue / vie / sáb)</span>':'')+(wk.objetivo?'<span><b>Plan:</b> '+esc(wk.objetivo)+'</span>':''):'<span>Esta semana aún no tiene estrategia en el Sheets.</span>')+
+    (wc.length?'<span><b>WhatsApp:</b> '+wc.map(c=>esc(c.fecha)+' · '+esc(c.campana)).join(' — ')+'</span>':'')+'</div>';
+}
+function slotHTML(s){
+  const d=fromKey(s.k);
+  return '<article class="panel slot"><div class="date"><span class="wd">'+DIAS[d.getDay()]+'</span><span class="dn">'+d.getDate()+'</span><span class="mo">'+MESES[d.getMonth()]+'</span></div>'+
+   '<div class="info">'+slotInfo(s.k,s.ev)+'</div>'+
+   '<div class="acts"><button class="btn primary sm" data-bookday="'+s.k+'" data-st="Tentativo">Apartar</button><button class="btn sm" data-bookday="'+s.k+'" data-st="Confirmado">Confirmar</button></div></article>';
+}
+function openBook(k,st){
+  const f=slotFree(k);if(!f.free){toast('Esa fecha ya está ocupada');return}
+  const d=fromKey(k);draft=null;
+  drawer('<div class="dr-head"><div><h2>'+esc(title(k))+'</h2><div class="sub">Fecha libre · se guarda en el Sheets</div></div><button class="iconbtn" data-close aria-label="Cerrar">✕</button></div>'+
+   '<form class="dr-body" id="bookform" novalidate><div class="drinfo">'+slotInfo(k,f.ev)+'</div>'+
+   '<div class="field"><label for="b-artist">Artista</label><input id="b-artist" value="'+esc(q.artist.trim())+'" placeholder="Nombre del artista" list="artistlist"></div>'+
+   '<div class="field"><span class="lab">Estado</span><div class="seg status" id="b-estado"><button type="button" class="s-Tentativo" data-v="Tentativo" aria-pressed="'+(st!=='Confirmado')+'">Tentativo (apartado)</button><button type="button" class="s-Confirmado" data-v="Confirmado" aria-pressed="'+(st==='Confirmado')+'">Confirmado</button></div></div>'+
+   '<div class="field"><label for="b-tipo">Tipo de noche</label><select id="b-tipo">'+TIPOS.map(t=>'<option'+(t===tipoFor(d)?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
+   '<div class="field"><span class="lab">¿Lleva pieza en redes?</span><div class="seg" id="b-pieza"><button type="button" data-v="Sí" aria-pressed="true">Sí</button><button type="button" data-v="No" aria-pressed="false">No</button></div></div>'+
+   '<div class="field"><label for="b-notas">Notas para el equipo</label><input id="b-notas" placeholder="Cover, contacto, condiciones, lista de 20…"></div>'+
+   '<div class="formerr" id="b-err" role="alert"></div></form>'+
+   '<div class="dr-foot"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="b-save">Guardar en el Sheets</button></div>');
+  const segs=id=>$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+  segs('b-estado');segs('b-pieza');
+  $('bookform').onsubmit=ev=>{ev.preventDefault();bookSave(k)};$('b-save').onclick=()=>bookSave(k);
+  setTimeout(()=>{const a=$('b-artist');if(a&&!a.value)a.focus()},40);
+}
+async function bookSave(k){
+  const err=$('b-err'),btn=$('b-save');
+  const artista=$('b-artist').value.trim();
+  if(!artista){err.textContent='Escribe el nombre del artista.';return}
+  if(!mcp){err.textContent='Sin conexión con Google Sheets.';return}
+  const pick=id=>{const b=$(id).querySelector('[aria-pressed="true"]');return b?b.dataset.v:''};
+  const v={tipo:$('b-tipo').value,artista,estado:pick('b-estado')||'Tentativo',pieza:pick('b-pieza')||'Sí',notas:$('b-notas').value.trim()};
+  const f=slotFree(k);
+  if(!f.free){err.textContent='Esta fecha se ocupó mientras tanto. Toca Actualizar.';return}
+  btn.disabled=true;btn.textContent='Guardando…';err.textContent='';
+  try{
+    if(f.ev){const r=f.ev.row;
+      await mcp.callTool(SERVER,'update_values',{spreadsheetId:SHEET_ID,range:'Programación!B'+r+':F'+r,values:[[v.tipo,v.artista,v.estado,f.ev.curador||'',f.ev.especial||'']]});
+      const prev=f.partial&&f.ev.artista?'Concepto: '+f.ev.artista+(f.ev.notas?' ('+f.ev.notas+')':''):f.ev.notas||'';
+      await mcp.callTool(SERVER,'update_values',{spreadsheetId:SHEET_ID,range:'Programación!K'+r+':M'+r,values:[[v.pieza,f.ev.repetir||'',[v.notas,prev].filter(Boolean).join(' · ')]]});
+    }else{
+      await mcp.callTool(SERVER,'append_values',{spreadsheetId:SHEET_ID,range:'Programación!A1',values:[[k,v.tipo,v.artista,v.estado,'','','','','','',v.pieza,'',v.notas]]});
+    }
+    closeDrawer();toast((v.estado==='Confirmado'?'Confirmado: ':'Apartado: ')+v.artista+' el '+short(k));
+    await load();
+  }catch(e){btn.disabled=false;btn.textContent='Reintentar';err.innerHTML=AMBIG(e&&e.code)?'No sabemos si se guardó. Cierra, toca Actualizar y revisa la fecha antes de guardar otra vez.':errCopy(e)}
+}
+
+/* ---------- calendario ---------- */
+function evHTML(e){
+  const flag=isPriv(e)?'🔒 Sin pieza':(isLive(e)?'🎤 Banda + DJ':((e.tipo&&e.tipo!=='—')?e.tipo:e.estado));
+  return '<div class="ev '+cls(isPriv(e)?'Privado':e.estado)+'"><span class="who">'+esc(e.artista||(e.estado==='Cerrado'?'Cerrado'+(e.especial?' · '+e.especial:''):e.estado==='Disponible'?'Disponible':'Sin artista'))+'</span><span class="meta">'+esc(flag)+'</span></div>';
+}
+function renderCal(){
+  const y=view.getFullYear(),m=view.getMonth();
+  $('monthname').textContent=MESES[m]+' '+y;
+  const first=new Date(y,m,1),offset=(first.getDay()+6)%7,daysIn=new Date(y,m+1,0).getDate(),cells=Math.ceil((offset+daysIn)/7)*7;
+  let g='',l='';const c={Confirmado:0,Tentativo:0,Disponible:0,Privado:0,libres:0};
+  for(let i=0;i<cells;i++){
+    const d=new Date(y,m,1-offset+i),k=keyOf(d),inM=d.getMonth()===m,evs=byDate.get(k)||[],hot=isHot(d),fut=d>=today;
+    let body=evs.map(evHTML).join('');const libre=!evs.length&&hot&&fut&&loaded;
+    if(libre)body='<div class="free">Libre</div>';
+    if(inM){evs.forEach(e=>{const s=isPriv(e)?'Privado':e.estado;if(s in c)c[s]++});if(libre)c.libres++}
+    const lab=(evs.find(e=>e.especial)||{}).especial||'';
+    g+='<button class="day'+(inM?'':' out')+(k===todayKey?' today':'')+(hot&&inM?' hotday':'')+'" data-k="'+k+'"><span class="dhead"><span class="num">'+d.getDate()+'</span>'+(lab?'<span class="dlabel">'+esc(lab)+'</span>':'')+'</span>'+body+'</button>';
+  }
+  $('grid').innerHTML=g;$('dowcal').innerHTML=DOW_HTML;
+  $('summary').innerHTML=loaded?[['Confirmado',c.Confirmado,'confirmados'],['Tentativo',c.Tentativo,'tentativos'],['Disponible',c.Disponible+c.libres,'libres o disponibles'],['Privado',c.Privado,'privados']].map(([s,n,t])=>'<span class="chip '+cls(s)+'"><b>'+n+'</b>'+t+'</span>').join(''):'';
+  if(!loaded)return;
+  const items=[],end=addDays(today,42);
+  for(let d=new Date(today);d<=end;d=addDays(d,1)){const k=keyOf(d),evs=byDate.get(k)||[];
+    if(!evs.length&&isHot(d)){items.push({k,tag:'Libre',s:'Libre',txt:'Sin programar'});continue}
+    evs.forEach(e=>{if(isPriv(e)||/Cerrado|Realizado/.test(e.estado))return;
+      if(e.estado==='Tentativo')items.push({k,tag:'Tentativo',s:'Tentativo',txt:e.artista||'Sin artista'});
+      else if(e.estado==='Disponible')items.push({k,tag:'Disponible',s:'Disponible',txt:e.artista||e.notas||'Sin artista'});
+      else if(!e.artista)items.push({k,tag:'Falta artista',s:'Tentativo',txt:e.notas||e.tipo||''});
+      else if(/falta|definir|pendiente/i.test(e.artista+' '+e.notas))items.push({k,tag:'Pendiente',s:'Tentativo',txt:e.artista+(e.notas?' — '+e.notas:'')})})}
+  const li=it=>'<li><button data-k="'+it.k+'"><span class="when">'+short(it.k)+'</span><span class="what"><span class="chip '+cls(it.s)+'">'+esc(it.tag)+'</span><br>'+esc(it.txt)+'</span></button></li>';
+  $('todo').innerHTML=items.length?items.map(li).join(''):'<li class="empty">Todo programado en las próximas 6 semanas.</li>';
+  const pv=events.filter(e=>isPriv(e)&&e.key>=todayKey).sort((a,b)=>a.key<b.key?-1:1);
+  $('privs').innerHTML=pv.length?pv.map(e=>li({k:e.key,tag:'Privado',s:'Privado',txt:e.artista||'Reserva privada'})).join(''):'<li class="empty">No hay privados próximos.</li>';
+}
+
+/* ---------- artistas ---------- */
+function renderRoster(){
+  document.querySelectorAll('#r-filter button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===rf.filter));
+  if(!loaded){return}
+  let list=artists.slice();
+  const t=rf.text.trim().toLowerCase();
+  if(t)list=list.filter(a=>(a.name+' '+a.rol+' '+a.notas).toLowerCase().includes(t));
+  if(rf.filter==='vivo')list=list.filter(a=>/vivo|jam|formato/i.test(a.rol));
+  if(rf.filter==='dj')list=list.filter(a=>/dj/i.test(a.rol));
+  if(rf.filter==='repetir')list=list.filter(a=>a.repetir==='Sí');
+  if(rf.filter==='sinfecha')list=list.filter(a=>!a.next&&a.repetir!=='No');
+  list.sort((a,b)=>{const r=(b.repetir==='Sí')-(a.repetir==='Sí');if(r)return r;const la=a.last||'9999',lb=b.last||'9999';return la<lb?-1:la>lb?1:0});
+  $('rtable').innerHTML=list.length?list.map(a=>{
+    const since=a.last?daysBetween(a.last,todayKey):null;
+    return '<tr><td><div class="aname">'+esc(a.name)+'</div><div class="arole">'+esc(a.rol||'—')+'</div></td>'+
+     '<td class="n">'+(a.veces||0)+'</td>'+
+     '<td class="n">'+(a.last?short(a.last)+'<div class="arole">hace '+since+' días</div>':'—')+'</td>'+
+     '<td class="n">'+(a.next?'<span class="chip '+cls(a.next.estado)+'">'+short(a.next.key)+'</span>':'<span class="arole">Sin fecha</span>')+'</td>'+
+     '<td>'+esc(a.repetir||'—')+'</td><td class="arole">'+esc(a.notas)+'</td>'+
+     '<td><button class="btn sm" data-findfor="'+esc(a.name)+'">Buscar fecha</button></td></tr>'}).join(''):'<tr><td colspan="7" class="empty">Ningún artista coincide.</td></tr>';
+}
+async function saveArtist(){
+  const err=$('na-err'),btn=$('na-save');const name=$('na-name').value.trim();
+  if(!name){err.textContent='Escribe el nombre.';return}
+  if(findArtist(name)){err.textContent='Ese artista ya está en la lista.';return}
+  if(!mcp){err.textContent='Sin conexión con Google Sheets.';return}
+  const r=artistLastRow+1;
+  btn.disabled=true;btn.textContent='Guardando…';err.textContent='';
+  try{
+    await mcp.callTool(SERVER,'update_values',{spreadsheetId:SHEET_ID,range:'Artistas!A'+r+':C'+r,values:[[name,$('na-role').value,reEsc(name.toLowerCase())]]});
+    await mcp.callTool(SERVER,'update_values',{spreadsheetId:SHEET_ID,range:'Artistas!G'+r+':H'+r,values:[[$('na-rep').value,$('na-notes').value.trim()]]});
+    $('newart').reset();toast(name+' agregado a Artistas');await load();
+  }catch(e){err.innerHTML=AMBIG(e&&e.code)?'No sabemos si se guardó. Toca Actualizar antes de intentar otra vez.':errCopy(e)}
+  finally{btn.disabled=false;btn.textContent='Agregar'}
+}
+
+/* ---------- estrategia ---------- */
+function renderWeeks(){
+  if(!loaded)return;
+  if(!weeks.length){$('weeks').innerHTML='<div class="panel" style="padding:16px"><span class="empty">La hoja Estrategia semanal está vacía.</span></div>';return}
+  const curThu=thursdayOf(todayKey);
+  $('weeks').innerHTML=weeks.map(w=>{
+    const past=w.key<curThu&&daysBetween(w.key,curThu)>=7, now=w.key===curThu;
+    const wc=camps.filter(c=>thursdayOf(c.key)===w.key);
+    const flags=weekFlags(w.key).concat(weekFlags(keyOf(addDays(fromKey(w.key),1)))).filter((x,i,a)=>a.indexOf(x)===i);
+    return '<article class="panel wk'+(past?' past':'')+(now?' now':'')+'"><div class="wl"><h3>Semana del '+short(w.key)+'</h3>'+
+      (now?'<span class="chip s-flag">Esta semana</span>':'')+
+      (w.meta?'<span class="meta">Meta: <b>'+esc(w.meta)+'</b> pax</span>':'')+
+      (w.especial||flags.length?'<div class="flags" style="display:flex;gap:6px;flex-wrap:wrap">'+(w.especial?'<span class="chip s-flag">'+esc(w.especial)+'</span>':'')+flags.map(f=>'<span class="chip s-flag">'+f+'</span>').join('')+'</div>':'')+
+      '<span class="meta">'+esc(w.responsable?'Responsable: '+w.responsable:'')+(w.estado?' · '+esc(w.estado):'')+'</span></div>'+
+      '<div class="wr"><div class="lineup">'+lineupChips(w.key)+'</div>'+(w.objetivo?'<div class="obj">'+esc(w.objetivo)+'</div>':'')+
+      '<dl>'+(w.concepto?'<dt>Concepto</dt><dd>'+esc(w.concepto)+'</dd>':'')+(w.piezas?'<dt>Piezas y canales</dt><dd>'+esc(w.piezas)+'</dd>':'')+(w.aliados?'<dt>Aliados</dt><dd>'+esc(w.aliados)+'</dd>':'')+
+      (wc.length?'<dt>WhatsApp</dt><dd><ul class="camps">'+wc.map(c=>'<li><span class="cd">'+esc(c.fecha)+'</span><span>'+esc(c.campana)+(c.segmento?' · '+esc(c.segmento):'')+'</span>'+(c.estado?'<span class="chip '+(c.estado==='Enviada'?'s-Confirmado':'s-Libre')+'">'+esc(c.estado)+'</span>':'')+'</li>').join('')+'</ul></dd>':'')+'</dl></div></article>'}).join('');
+}
+
+/* ---------- editor del calendario ---------- */
+let draft=null;
+const title=k=>{const d=fromKey(k);return DIAS[d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()]+' '+d.getFullYear()};
+function openDay(k){const evs=byDate.get(k)||[];if(evs.length>1)return openPicker(k,evs);openEditor(k,evs[0]||null)}
+function drawer(html){$('drawerroot').innerHTML='<div class="scrim" data-close></div><div class="drawer" role="dialog" aria-modal="true">'+html+'</div>';$('drawerroot').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeDrawer)}
+function closeDrawer(){$('drawerroot').innerHTML='';draft=null}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawerroot').innerHTML)closeDrawer()});
+function openPicker(k,evs){
+  drawer('<div class="dr-head"><div><h2>'+esc(title(k))+'</h2><div class="sub">'+evs.length+' registros este día. Elige cuál editar.</div></div><button class="iconbtn" data-close aria-label="Cerrar">✕</button></div><div class="dr-body"><div class="pick">'+evs.map((e,i)=>'<button data-i="'+i+'">'+evHTML(e)+'</button>').join('')+'</div><button class="btn" id="addanother">Agregar otro registro</button></div>');
+  document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>openEditor(k,evs[+b.dataset.i]));$('addanother').onclick=()=>openEditor(k,null);
+}
+function openEditor(k,e){
+  const d=fromKey(k);
+  draft=e?{...e}:{row:null,key:k,tipo:d.getDay()===4?'Flores en Vivo':'DJ',artista:'',estado:'Confirmado',curador:'',especial:'',pieza:'No',repetir:'',notas:''};
+  const tipos=TIPOS.concat(TIPOS.includes(draft.tipo)||!draft.tipo?[]:[draft.tipo]);
+  drawer('<div class="dr-head"><div><h2>'+esc(title(k))+'</h2><div class="sub">'+(e?'Fila '+e.row+' de Programación':'Fecha nueva: se agrega al Sheets')+'</div></div><button class="iconbtn" data-close aria-label="Cerrar">✕</button></div>'+
+  '<form class="dr-body" id="edform" novalidate>'+
+  '<div class="field"><span class="lab">Estado</span><div class="seg status" id="f-estado">'+ESTADOS.map(s=>'<button type="button" class="'+cls(s)+'" aria-pressed="'+(s===draft.estado)+'" data-v="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div></div>'+
+  '<div class="field"><label for="f-artista">Artista o evento</label><input id="f-artista" value="'+esc(draft.artista)+'"></div>'+
+  '<div class="field"><label for="f-tipo">Tipo de noche</label><select id="f-tipo">'+tipos.map(t=>'<option'+(t===draft.tipo?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select><span class="hint">“DJ + En vivo” marca 🎤. “Reserva privada” o Privado marca 🔒 y no lleva pieza.</span></div>'+
+  '<div class="field"><label for="f-especial">Fecha especial</label><input id="f-especial" value="'+esc(draft.especial)+'"></div>'+
+  '<div class="field"><span class="lab">¿Lleva pieza en redes?</span><div class="seg" id="f-pieza">'+['Sí','No'].map(v=>'<button type="button" data-v="'+v+'" aria-pressed="'+((draft.pieza||'No')===v)+'">'+v+'</button>').join('')+'</div></div>'+
+  '<div class="field"><label for="f-notas">Notas</label><textarea id="f-notas">'+esc(draft.notas)+'</textarea></div><div class="formerr" id="formerr" role="alert"></div></form>'+
+  '<div class="dr-foot"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="save">'+(e?'Guardar cambios':'Agregar fecha')+'</button></div>');
+  const setP=v=>{draft.pieza=v;$('f-pieza').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v))};
+  const setE=v=>{draft.estado=v;$('f-estado').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));if(v==='Privado')setP('No')};
+  $('f-estado').querySelectorAll('button').forEach(b=>b.onclick=()=>setE(b.dataset.v));
+  $('f-pieza').querySelectorAll('button').forEach(b=>b.onclick=()=>setP(b.dataset.v));
+  $('f-tipo').onchange=ev=>{if(ev.target.value==='Reserva privada')setE('Privado')};
+  $('edform').onsubmit=ev=>{ev.preventDefault();saveDay()};$('save').onclick=saveDay;
+}
+async function saveDay(){
+  if(!draft)return;const btn=$('save'),err=$('formerr');
+  if(!mcp){err.textContent='Sin conexión con Google Sheets.';return}
+  const v={tipo:$('f-tipo').value,artista:$('f-artista').value.trim(),estado:draft.estado,especial:$('f-especial').value.trim(),pieza:draft.estado==='Privado'?'No':(draft.pieza||'No'),notas:$('f-notas').value.trim()};
+  btn.disabled=true;btn.textContent='Guardando…';err.textContent='';
+  try{
+    if(draft.row){const r=draft.row;
+      await mcp.callTool(SERVER,'update_values',{spreadsheetId:SHEET_ID,range:'Programación!B'+r+':F'+r,values:[[v.tipo,v.artista,v.estado,draft.curador||'',v.especial]]});
+      await mcp.callTool(SERVER,'update_values',{spreadsheetId:SHEET_ID,range:'Programación!K'+r+':M'+r,values:[[v.pieza,draft.repetir||'',v.notas]]});
+    }else{await mcp.callTool(SERVER,'append_values',{spreadsheetId:SHEET_ID,range:'Programación!A1',values:[[draft.key,v.tipo,v.artista,v.estado,'',v.especial,'','','','',v.pieza,'',v.notas]]})}
+    closeDrawer();toast('Guardado en el Sheets');await load();
+  }catch(e){btn.disabled=false;btn.textContent='Reintentar';err.innerHTML=AMBIG(e&&e.code)?'No sabemos si se guardó. Cierra, toca Actualizar y revisa el día.':errCopy(e)}
+}
+
+/* ---------- eventos ---------- */
+$('q-artist').addEventListener('input',ev=>{q.artist=ev.target.value;renderArtistInfo();try{localStorage.setItem('fl-q',JSON.stringify({artist:q.artist,type:q.type,range:q.range}))}catch(e){}
+});
+$('askform').addEventListener('submit',ev=>ev.preventDefault());
+$('q-type').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;q.type=b.dataset.v;renderFinder()});
+$('q-range').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;q.range=b.dataset.v==='y2027'?'y2027':+b.dataset.v;renderFinder()});
+$('slots').addEventListener('click',ev=>{const b=ev.target.closest('[data-bookday]');if(!b)return;openBook(b.dataset.bookday,b.dataset.st||'Tentativo')});
+$('q-mode').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;q.mode=b.dataset.v;renderFinder()});
+$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCal()};
+$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal()};
+$('todaybtn').onclick=()=>{view=new Date(today.getFullYear(),today.getMonth(),1);renderCal()};
+$('v-calendario').addEventListener('click',ev=>{const t=ev.target.closest('[data-k]');if(!t)return;const d=fromKey(t.dataset.k);if(d.getMonth()!==view.getMonth()||d.getFullYear()!==view.getFullYear()){view=new Date(d.getFullYear(),d.getMonth(),1);renderCal()}openDay(t.dataset.k)});
+$('r-search').addEventListener('input',ev=>{rf.text=ev.target.value;renderRoster()});
+$('r-filter').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;rf.filter=b.dataset.v;renderRoster()});
+$('rtable').addEventListener('click',ev=>{const b=ev.target.closest('[data-findfor]');if(!b)return;q.artist=b.dataset.findfor;const a=findArtist(q.artist);q.type=a&&/dj/i.test(a.rol)?'dj':'jueves';location.hash='fecha';renderFinder();window.scrollTo({top:0,behavior:'smooth'})});
+$('newart').addEventListener('submit',ev=>{ev.preventDefault();saveArtist()});
+$('refresh').onclick=()=>load();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&loaded&&!$('drawerroot').innerHTML)load()});
+
+route();renderAll();
+setInterval(()=>{if(document.visibilityState==='visible'&&loaded&&!loading&&!$('drawerroot').innerHTML)load()},60000);
+(async()=>{
+  const c=window.claude;
+  if(!SHEET_ID){setStatus('Sin configurar.');showNotice('Esta marca todavía no tiene su hoja de Google Sheets. Escribe su sheetId en config.js (ver README).');$('slots').innerHTML='';return}
+  mcp=CFG.apiUrl?makeApiClient(CFG):(c&&c.use?await c.use('mcp').catch(()=>null):null);
+  if(!mcp){setStatus('Sin conexión.');showNotice('Falta la conexión con Google Sheets. Configura apiUrl de esta marca en config.js (ver README) o abre la versión de claude.ai.');$('slots').innerHTML='<div class="panel" style="padding:16px"><span class="empty">Sin conexión con Google Sheets.</span></div>';return}
+  load();
+})();
+})();
+</script>
+
+</body></html>
