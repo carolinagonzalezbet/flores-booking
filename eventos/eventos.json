@@ -1,0 +1,36 @@
+{
+  "sitio": {
+    "nombre": "Flores y Lechugas",
+    "url": "https://floresenvivo.netlify.app",
+    "direccion": "Calle 18 Norte #1N-39, El Piloto, Cali",
+    "reservasTel": "316 525 5002",
+    "whatsapp": "573165255002",
+    "instagram": "floresylechugasbar",
+    "metaPixelId": "",
+    "textoPago": "Tu reserva queda confirmada llenando este formulario. En la puerta verificamos siempre el pago."
+  },
+  "eventos": [
+    {
+      "slug": "catfish-14-enero",
+      "publicado": true,
+      "formato": "Flores en Vivo",
+      "titulo": "Catfish",
+      "subtitulo": "Blues band",
+      "genero": "Blues",
+      "fecha": "2027-01-14",
+      "fechaTexto": "Jueves 14 de enero",
+      "hora": "8:00 p. m.",
+      "cover": "",
+      "imagen": "assets/eventos/catfish.jpg",
+      "og": "assets/og/catfish-14-enero.jpg",
+      "qr": "",
+      "descripcion": [
+        "Catfish es una banda de blues nacida en Cali en 2024. En menos de dos años se volvió parte del circuito del blues en Colombia: Blues en el Balcón, Colombo Blues & Folk Festival, Quito Blues Sin Fronteras y Blues en Feria.",
+        "Su sonido sale de la investigación del blues afroamericano, su ritmo, su historia y su carga cultural, y lo cruza con composiciones propias desde el suroccidente colombiano. Están grabando su álbum debut, Rhythm & Hook.",
+        "Una noche de Flores en Vivo: formato íntimo, el público cerca, buena cocina y cócteles."
+      ],
+      "integrantes": "Mayra Ibarra (voz) · Gabriel Marín (guitarra y voz) · Nicolás Zuluaga (bajo) · Itamar Larsson (batería)",
+      "instagramArtista": "catfish.blues.band"
+    }
+  ]
+}

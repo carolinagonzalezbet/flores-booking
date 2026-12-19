@@ -6,6 +6,7 @@ Dos apps que se conectan a **La Libreta** (https://simbolicoproductora.com/libre
 | --- | --- | --- | --- |
 | [`artistas/`](artistas/) | Programación y booking de artistas | Solo Flores y Lechugas | Sección **Artistas** → botón de la app de artistas |
 | [`cotizador/`](cotizador/) | Cotizador de eventos | Las tres casas | Sección **Cotizador** |
+| [`eventos/`](eventos/) | Páginas de eventos con reserva (floresenvivo.netlify.app) | Flores y Lechugas | Enlace público para redes y WhatsApp |
 
 Cada carpeta tiene su `web/` (lo que se sube al hosting), su `apps-script/` (el backend en Google Sheets) y su README con la puesta en marcha.
 
